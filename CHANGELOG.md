@@ -2,6 +2,13 @@
 
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/). Die laufende Version steht in `jobsuche/__init__.py` und unten links in der App.
 
+## 0.17.1 – 2026-12-03
+
+### Behoben
+- **Firmenverzeichnis:** Schickt ein überlasteter OpenStreetMap-Server eine Webseite statt Daten, wird der nächste Server gefragt; bisher brach die Suche mit „Expecting value“ ab.
+- **Fehlermeldungen:** Statt „Expecting value“ steht da jetzt, was ankam und an welcher Stelle; Einzelheiten (ohne Inhalt) in `daten/fehler.log`.
+- **Fenstersymbol:** Unter Wayland wird das Fenster dem eigenen Starter zugeordnet und zeigt kein fremdes Icon mehr.
+
 ## 0.17.0 – 2026-11-27
 
 ### Neu

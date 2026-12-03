@@ -248,7 +248,11 @@ def _frage_overpass(abfrage: str, client: httpx.Client) -> list[dict]:
             if antwort.status_code != 200:
                 letzter = f"Fehler {antwort.status_code}"
                 continue
-            daten = antwort.json()
+            try:
+                daten = antwort.json()
+            except ValueError:   # Überlastete Server schicken auch mit Status 200 eine Fehlerseite: nächsten fragen.
+                letzter = "Server überlastet"
+                continue
             # Overpass meldet eine abgebrochene Abfrage mit Status 200 und einem Hinweis.
             if daten.get("remark") and not daten.get("elements"):
                 letzter = "Abfrage zu groß"

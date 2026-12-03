@@ -3,6 +3,7 @@ Warteschlange; insgesamt wenige parallel, weil der Container klein ist. Der Brow
 
 from __future__ import annotations
 
+import json
 import contextvars
 import logging
 import threading
@@ -11,6 +12,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
+from ..fehler import json_meldung
 from .. import db, ki, llm, quellen, versand
 from ..mandanten import KontoFehler
 
@@ -63,6 +65,8 @@ class Auftraege:
                     conn = db.verbinden()
                     a.ergebnis = arbeit(conn, lambda text: setattr(a, "fortschritt", str(text)[:300]))
                     a.status = "fertig"
+                except json.JSONDecodeError as fehler:
+                    a.fehler, a.status = json_meldung(fehler), "fehler"
                 except MELDBAR as fehler:
                     a.fehler, a.status = str(fehler), "fehler"
                 except Exception:

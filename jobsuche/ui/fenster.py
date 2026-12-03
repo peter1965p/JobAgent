@@ -27,6 +27,7 @@ except ImportError:  # pragma: no cover - hängt von der Qt-Installation ab
 
 from .. import suchen as gespeicherte
 from .. import __version__, agenda, anmeldung, angaben, config, cv, db, demo, einrichtung, firmen, ki, lernen, llm, mailkonten, nacht, person, portal, postfach, profil, quellen, rag, regeln, sicherung, suche, uebersicht, versand, wohnung
+from ..fehler import json_meldung
 from . import start, theme
 from .anmelden import AnmeldeFenster
 from .laufband import Laufband
@@ -64,6 +65,8 @@ class Aufgabe(QRunnable):
         try:
             melde = lambda text: self.signale.fortschritt.emit(self.nummer, text)
             self.signale.fertig.emit(self.nummer, self.funktion(conn, melde))
+        except json.JSONDecodeError as fehler:   # vor ValueError, sonst bleibt nur „Expecting value“
+            self.signale.fehler.emit(self.nummer, json_meldung(fehler))
         except (ValueError, RuntimeError, ki.NichtMoeglich, llm.LLMFehler, versand.VersandFehler, suche.SucheFehler) as fehler:
             self.signale.fehler.emit(self.nummer, str(fehler))
         except Exception:
@@ -3827,6 +3830,7 @@ def main() -> int:
     _stapel = _stapel_bei_signal()  # noqa: F841 – die Datei muss offen bleiben
     app = QApplication(sys.argv)
     app.setApplicationName("Job Agent")
+    app.setDesktopFileName("tueroeffner")  # sonst rät Wayland und zeigt ein fremdes Icon
     app.setQuitOnLastWindowClosed(False)  # Zwischen Splash, Einrichtung und Anmeldung ist kurz kein Fenster offen.
     sitzung = Sitzung(app)
     QTimer.singleShot(0, sitzung.los)
